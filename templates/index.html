@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FamilyBudget — ოჯახის ბიუჯეტი</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">₾</span>
+    <span class="logo-text">FamilyBudget</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-tab="dashboard" href="#">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>დაშბორდი</span>
+    </a>
+    <a class="nav-item" data-tab="transactions" href="#">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>ტრანზაქციები</span>
+    </a>
+    <a class="nav-item" data-tab="analytics" href="#">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>ანალიტიკა</span>
+    </a>
+    <a class="nav-item" data-tab="budget" href="#">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      <span>ბიუჯეტი</span>
+    </a>
+    <a class="nav-item" data-tab="family" href="#">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>ოჯახი</span>
+    </a>
+    <a class="nav-item" data-tab="ai" href="#">
+      <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+      <span>AI მრჩეველი</span>
+      <span class="badge-new">NEW</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="btn-export" id="btnExportExcel">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+      Excel
+    </button>
+    <button class="btn-export" id="btnExportPDF">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      PDF
+    </button>
+  </div>
+</aside>
+
+<!-- ─── MOBILE HEADER ────────────────────────────────────────────────── -->
+<header class="mobile-header">
+  <button class="menu-toggle" id="menuToggle">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="mobile-logo">₾ FamilyBudget</span>
+  <button class="btn-add-mobile" id="btnAddMobile">+</button>
+</header>
+
+<!-- ─── SIDEBAR OVERLAY ──────────────────────────────────────────────── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ─── MAIN CONTENT ────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">დაშბორდი</h1>
+      <span class="page-date" id="pageDate"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="filter-bar" id="filterBar">
+        <input type="date" id="filterStart" class="filter-input" title="დასაწყისი">
+        <span class="filter-sep">—</span>
+        <input type="date" id="filterEnd" class="filter-input" title="დასასრული">
+        <select id="filterUser" class="filter-input">
+          <option value="">ყველა წევრი</option>
+        </select>
+        <button class="btn-filter-clear" id="btnFilterClear" title="ფილტრის გასუფთავება">✕</button>
+      </div>
+      <button class="btn-primary" id="btnAddTx">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        ტრანზაქცია
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: DASHBOARD ════════════════════════════════════════════════ -->
+  <section class="tab-content active" id="tab-dashboard">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-income">
+        <div class="kpi-icon">↑</div>
+        <div class="kpi-body">
+          <span class="kpi-label">სულ შემოსავალი</span>
+          <span class="kpi-value" id="kpiIncome">0.00 ₾</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-expense">
+        <div class="kpi-icon">↓</div>
+        <div class="kpi-body">
+          <span class="kpi-label">სულ ხარჯი</span>
+          <span class="kpi-value" id="kpiExpense">0.00 ₾</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-balance">
+        <div class="kpi-icon">⚖</div>
+        <div class="kpi-body">
+          <span class="kpi-label">ბალანსი</span>
+          <span class="kpi-value" id="kpiBalance">0.00 ₾</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-savings">
+        <div class="kpi-icon">◈</div>
+        <div class="kpi-body">
+          <span class="kpi-label">დაზოგვის %</span>
+          <span class="kpi-value" id="kpiSavings">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <div class="chart-card chart-large">
+        <div class="chart-header">
+          <span class="chart-title">ხარჯები კატეგორიების მიხედვით</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartCategory"></canvas></div>
+      </div>
+      <div class="chart-card chart-small">
+        <div class="chart-header">
+          <span class="chart-title">ოჯახის წევრები</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartFamily"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ბოლო ტრანზაქციები</span>
+        <a href="#" class="link-all" data-tab="transactions">ყველა →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="recentTable">
+          <thead>
+            <tr>
+              <th>თარიღი</th>
+              <th>აღწერა</th>
+              <th>კატეგორია</th>
+              <th>ვინ</th>
+              <th>თანხა</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody">
+            <tr><td colspan="5" class="empty-state">მონაცემები იტვირთება...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB: TRANSACTIONS ════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-transactions">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ყველა ტრანზაქცია</span>
+        <span class="tx-count" id="txCount">0 ჩანაწერი</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="txTable">
+          <thead>
+            <tr>
+              <th>თარიღი</th>
+              <th>აღწერა</th>
+              <th>კატეგორია</th>
+              <th>ვინ დახარჯა</th>
+              <th>ტიპი</th>
+              <th>თანხა</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody">
+            <tr><td colspan="7" class="empty-state">მონაცემები იტვირთება...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB: ANALYTICS ════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-analytics">
+    <div class="charts-row">
+      <div class="chart-card chart-large">
+        <div class="chart-header"><span class="chart-title">შემოსავალი vs ხარჯი</span></div>
+        <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+      </div>
+      <div class="chart-card chart-small">
+        <div class="chart-header"><span class="chart-title">შემოსავალი/ხარჯი</span></div>
+        <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header"><span class="card-title">ხარჯები ოჯახის წევრების მიხედვით</span></div>
+      <div class="chart-wrap" style="height:280px"><canvas id="chartUserBar"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB: BUDGET ════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-budget">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ბიუჯეტის ლიმიტები</span>
+        <button class="btn-secondary" id="btnAddCategory">+ კატეგორია</button>
+      </div>
+      <div id="budgetList" class="budget-list">
+        <div class="empty-state">კატეგორიები იტვირთება...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB: FAMILY ════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-family">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">ოჯახის წევრები</span>
+        <button class="btn-secondary" id="btnAddMember">+ წევრი</button>
+      </div>
+      <div id="familyList" class="family-grid"></div>
+    </div>
+  </section>
+
+  <!-- ═══ TAB: AI ════════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-ai">
+    <div class="ai-hero">
+      <div class="ai-hero-icon">🤖</div>
+      <h2 class="ai-hero-title">AI ფინანსური მრჩეველი</h2>
+      <p class="ai-hero-sub">Gemini AI გაანალიზებს შენი ოჯახის ბიუჯეტს და მოგცემს პერსონალიზებულ რჩევებს ქართულ ენაზე</p>
+      <div class="ai-key-row">
+        <input type="password" id="geminiApiKey" class="ai-key-input" placeholder="Gemini API Key (sk-...)">
+        <button class="btn-ai" id="btnAnalyze">
+          <span class="btn-ai-icon">✦</span>
+          გაანალიზე ჩემი ბიუჯეტი
+        </button>
+      </div>
+    </div>
+    <div class="ai-result-card" id="aiResultCard" style="display:none">
+      <div class="ai-result-header">
+        <span class="ai-result-icon">✦</span>
+        <span>AI ანალიზი</span>
+        <span class="ai-result-time" id="aiResultTime"></span>
+      </div>
+      <div class="ai-result-body" id="aiResultBody"></div>
+    </div>
+    <div class="ai-loading" id="aiLoading" style="display:none">
+      <div class="ai-dots"><span></span><span></span><span></span></div>
+      <p>AI აანალიზებს თქვენ ბიუჯეტს...</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── MODAL: ADD TRANSACTION ──────────────────────────────────────── -->
+<div class="modal-overlay" id="txModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>ახალი ტრანზაქცია</h3>
+      <button class="modal-close" id="txModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>ტიპი</label>
+          <div class="type-toggle">
+            <button class="type-btn active" data-type="expense">ხარჯი</button>
+            <button class="type-btn" data-type="income">შემოსავალი</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>თანხა (₾)</label>
+          <input type="number" id="txAmount" class="form-input" placeholder="0.00" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>კატეგორია</label>
+          <select id="txCategory" class="form-input"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ოჯახის წევრი</label>
+          <select id="txUser" class="form-input"></select>
+        </div>
+        <div class="form-group">
+          <label>თარიღი</label>
+          <input type="date" id="txDate" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>აღწერა</label>
+        <input type="text" id="txDesc" class="form-input" placeholder="რაზე დაიხარჯა?">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="txModalCancel">გაუქმება</button>
+      <button class="btn-primary" id="txModalSave">შენახვა</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: ADD CATEGORY ──────────────────────────────────────────── -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>კატეგორია / ლიმიტი</h3>
+      <button class="modal-close" id="catModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>სახელი</label>
+        <input type="text" id="catName" class="form-input" placeholder="კატეგორიის სახელი">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ტიპი</label>
+          <select id="catType" class="form-input">
+            <option value="expense">ხარჯი</option>
+            <option value="income">შემოსავალი</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ფერი</label>
+          <input type="color" id="catColor" class="form-input color-input" value="#6366f1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>თვიური ლიმიტი (₾, არასავალდებულო)</label>
+        <input type="number" id="catLimit" class="form-input" placeholder="500.00" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="catModalCancel">გაუქმება</button>
+      <button class="btn-primary" id="catModalSave">შენახვა</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: ADD FAMILY MEMBER ────────────────────────────────────── -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>ოჯახის წევრის დამატება</h3>
+      <button class="modal-close" id="memberModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>სახელი</label>
+          <input type="text" id="memberName" class="form-input" placeholder="სახელი">
+        </div>
+        <div class="form-group">
+          <label>Emoji</label>
+          <input type="text" id="memberEmoji" class="form-input" placeholder="👤" maxlength="4">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ფერი</label>
+        <input type="color" id="memberColor" class="form-input color-input" value="#6366f1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="memberModalCancel">გაუქმება</button>
+      <button class="btn-primary" id="memberModalSave">შენახვა</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ────────────────────────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

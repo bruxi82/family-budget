@@ -1,0 +1,15 @@
+# SQLite მონაცემთა ბაზა
+familybudget.db
+
+# Python-ის დროებითი ფაილები
+__pycache__/
+*.pyc
+
+# ვირტუალური გარემო
+venv/
+.venv/
+env/
+
+# სისტემური ფაილები
+.DS_Store
+Thumbs.db
