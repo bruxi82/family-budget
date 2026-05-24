@@ -1,33 +1,47 @@
-# FamilyBudget — Enterprise Edition
+📘 FamilyBudget — Enterprise Edition
 
-## დაყენება
+FamilyBudget არის ოჯახის ბიუჯეტისა და ფინანსების მართვის Full-Stack ვებ-აპლიკაცია (SPA არქიტექტურით), რომელიც უზრუნველყოფს მონაცემების სწრაფ, ლოკალურ და საიმედო კონტროლს.
 
-```bash
-# 1. დამოკიდებულებების დაყენება
+💎 ძირითადი ფუნქციონალი (Features)
+
+✅ ეტაპი 1: Multi-User სისტემა (ოჯახის წევრები) + დინამიკური Pie Chart ვიზუალიზაცია.
+
+✅ ეტაპი 2: მოქნილი ფილტრები (თარიღი, წევრი, კატეგორია) + ბიუჯეტის თვიური ლიმიტების კონტროლი.
+
+✅ ეტაპი 3: სრული ფინანსური ამონაწერების ექსპორტი Excel (.xlsx) და PDF ფორმატებში.
+
+✅ ეტაპი 4: ინტეგრირებული Google Gemini AI ფინანსური ანალიტიკოსი და მრჩეველი.
+
+🤖 AI მრჩეველი (AI Assistant)
+
+ინტელექტუალური ფინანსური ანალიზისთვის აპლიკაცია იყენებს Google Gemini-ს. მისი გააქტიურება შესაძლებელია ორი გზით:
+
+ინტერფეისიდან: "AI მრჩეველი" ტაბიდან შეიყვანეთ თქვენი Gemini API Key და დააჭირეთ „გაანალიზე ჩემი ბიუჯეტი“.
+
+გარემოს ცვლადიდან (Environment Variable):
+
+# Linux / macOS
+export GEMINI_API_KEY="your-key-here"
+
+# Windows (PowerShell)
+$env:GEMINI_API_KEY="your-key-here"
+
+
+🚀 როგორ გავუშვათ პროექტი (Installation)
+
+მიყევით ამ მარტივ ნაბიჯებს აპლიკაციის ლოკალურად გასაშვებად:
+
+1. დამოკიდებულებების დაყენება
+
 pip install -r requirements.txt
 
-# 2. სერვერის გაშვება
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
-# 3. ბრაუზერში გახსნა
-# http://localhost:8000
-```
+2. სერვერის გაშვება
 
-## ფუნქციონალი
+python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
-- ✅ ეტაპი 1: Multi-User (ოჯახის წევრები) + Pie Chart
-- ✅ ეტაპი 2: ფილტრები (თარიღი, წევრი) + ბიუჯეტის ლიმიტები
-- ✅ ეტაპი 3: Excel + PDF ექსპორტი
-- ✅ ეტაპი 4: Google Gemini AI ანალიზი
 
-## AI მრჩეველი
+3. ბრაუზერში გახსნა
 
-AI ანალიზისთვის საჭიროა Google Gemini API Key:
-1. https://aistudio.google.com/apikey
-2. AI მრჩეველი ტაბიდან შეიყვანეთ key
-3. დააჭირეთ "გაანალიზე ჩემი ბიუჯეტი"
-
-ან დაყენეთ environment variable:
-```bash
-export GEMINI_API_KEY="your-key-here"
-```
+გახსენით თქვენი ბრაუზერი და გადადით მისამართზე:
+👉 http://localhost:8000
